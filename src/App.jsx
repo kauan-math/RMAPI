@@ -1,25 +1,43 @@
 import { useState, useEffect } from 'react'
 import s from './App.module.css'
 import { api } from './api/api'
+import { Card } from './components/card'
 
 function App() {
   const [data, setData] = useState([])
+  const [searchName, setSearchName] = useState("")
+  const [searchPage, setSearchPage] = useState("")
 
   useEffect(() => {
-    api.get(`/character`).then((response) => {
+    api.get(`/character/?name=${searchName}&page=${searchPage}`)
+    .then((response) => {
       setData(response.data.results)
-      console.log(response.data.results)
-    }).catch((error) => {
-      console.log("Não foi possivel acessar API", error)
     })
-  }, [])
+    .catch((error) => {
+      console.error("Não foi possivel acessar API", error)
+    })
+  }, [searchPage, searchName])
 
+  
   return (
     <>
       <h1 className={s.title}>Rick and Morty Characters</h1>
       <main>
-        <input type="text" value={''} onChange={''} placeholder='1/42'></input>
-        <input type="text" value={''} onChange={''} placeholder='Procure um personagem'></input>
+      <div style={{display: "flex", gap: "5px", alignItems: "center", justifyContent: "center"}}>
+        <input type="text" value={searchPage} onChange={(e) => setSearchPage(e.target.value)} placeholder='1/42'></input>
+        <input type="text" value={searchName} onChange={(e) => setSearchName(e.target.value)} placeholder='Procure um personagem'></input>
+        </div>
+
+        <div className={s.wrapCards}>
+          {data.map((item, index) => {
+            return(
+              <div key={index} style={{display: "flex", gap: "30px", alignItems: "center", justifyContent: "center"}}>
+                  <Card image={item.image} name={item.name} species={item.species}/>
+              </div>
+            )
+          })}
+
+        </div>
       </main>
     </>
   )
